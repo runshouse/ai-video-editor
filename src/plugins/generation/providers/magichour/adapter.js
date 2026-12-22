@@ -168,7 +168,7 @@ export function createMagicHourAdapter({
       const projectUrl = `${MAGIC_HOUR_API_BASE}/${isVideo ? "video" : "image"}-projects/${encodeURIComponent(created.id)}`;
       let generation = created;
       while (!DONE_STATUSES.has(generation.status) && !FAILED_STATUSES.has(generation.status)) {
-        if (Date.now() >= deadline) {
+        if (Date.now() + pollIntervalMs >= deadline) {
           throw magicHourError(
             "magichour_generation_timeout",
             `Magic Hour generation ${created.id} did not finish in time.`,

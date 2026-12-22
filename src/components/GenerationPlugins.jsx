@@ -476,7 +476,9 @@ function MagicHourInspector({ copy, plugins }) {
   const [ratio, setRatio] = useState("16:9");
   const [duration, setDuration] = useState("5");
   const connection = plugins.connections.magichour;
-  const running = plugins.job.providerId === "magichour" && ["queued", "running"].includes(plugins.job.state);
+  // One job runs at a time across providers, so any active job blocks this one.
+  const jobActive = ["queued", "running"].includes(plugins.job.state);
+  const running = jobActive && plugins.job.providerId === "magichour";
   if (connection.state !== "connected") {
     const busy = connection.state === "connecting";
     return (
@@ -499,7 +501,7 @@ function MagicHourInspector({ copy, plugins }) {
       <label className="plugin-field"><span>{copy.prompt}</span><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder={copy.placeholder} maxLength={2000} /><small>{prompt.length}/2000</small></label>
       <div className="plugin-field-row"><label className="plugin-field"><span>{copy.ratio}</span><select value={ratio} onChange={(event) => setRatio(event.target.value)}><option>16:9</option><option>9:16</option><option>1:1</option></select></label>{mode === "text-to-video" ? <label className="plugin-field"><span>{copy.duration}</span><select value={duration} onChange={(event) => setDuration(event.target.value)}><option value="5">5s</option><option value="10">10s</option></select></label> : null}</div>
       {plugins.job.providerId === "magichour" ? <JobStatus copy={copy} plugins={plugins} errorMessage={getMagicHourError(copy, plugins.job.errorCode, plugins.job.message)} /> : null}
-      <button type="button" className="plugin-button primary wide generation" disabled={!prompt.trim() || running} onClick={() => plugins.generateWithMagicHour({ mode, prompt, ratio, duration: Number(duration) })}>{running ? <SpinnerGap className="spin" size={18} /> : <FilmSlate size={18} weight="fill" />}{running ? copy.generating : copy.generate}</button>
+      <button type="button" className="plugin-button primary wide generation" disabled={!prompt.trim() || jobActive} onClick={() => plugins.generateWithMagicHour({ mode, prompt, ratio, duration: Number(duration) })}>{running ? <SpinnerGap className="spin" size={18} /> : <FilmSlate size={18} weight="fill" />}{running ? copy.generating : copy.generate}</button>
       <p className="plugin-prototype-note">{copy.magicHourNote}</p>
     </div>
   );
